@@ -1,0 +1,27 @@
+{
+  "areas": ["booth", "wayang", "display"],
+  "components": {
+    "lantai_booth": { "src": "booth/lantai_booth.glb" },
+    "backdrop": { "src": "booth/backdrop.glb" },
+    "hsf_kiosk": { "src": "wayang/hsf_kiosk.glb" },
+    "meja_inovasi": { "src": "display/meja_inovasi.glb" },
+    "meja_photobooth": { "src": "display/meja_photobooth.glb" },
+    "meja_umkm": { "src": "display/meja_umkm.glb" },
+    "meja_welcoming": { "src": "display/meja_welcoming.glb" },
+    "kursi_panitia": { "src": "display/kursi_panitia.glb" }
+  },
+  "instances": [
+    { "id": "lantai_booth", "component": "lantai_booth" },
+    { "id": "backdrop", "component": "backdrop", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_backdrop" } },
+    { "id": "meja_inovasi", "component": "meja_inovasi", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_meja_inovasi" } },
+    { "id": "meja_photobooth", "component": "meja_photobooth", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_photobooth", "rotationY": 90 } },
+    { "id": "meja_umkm", "component": "meja_umkm", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_meja_umkm", "rotationY": -90 } },
+    { "id": "hsf_kiosk", "component": "hsf_kiosk", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_hpf", "rotationY": 18 } },
+    { "id": "meja_welcoming", "component": "meja_welcoming", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_welcoming" } },
+    { "id": "kursi_1", "component": "kursi_panitia", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_kursi_1" } },
+    { "id": "kursi_2", "component": "kursi_panitia", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_kursi_2" } }
+  ],
+  "allowOverlap": [
+    ["*", "lantai_booth"]
+  ]
+}

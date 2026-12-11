@@ -1,0 +1,35 @@
+{
+  "area": "booth",
+  "hotspots": [
+    {
+      "id": "welcoming_booth",
+      "title": "Welcoming Booth (Meja Sambut Tamu)",
+      "position": [0.05, 1.02, 1.06],
+      "description": "Meja penyambutan di tengah depan stan dengan 2 kursi panitia. Mengarahkan pengunjung masuk dari sisi kiri atau kanan serta menyediakan welcoming drink dan snack kecil."
+    },
+    {
+      "id": "hpf_inovasi",
+      "title": "HPF — Layar Vertikal Inovasi",
+      "position": [-1.18, 1.25, 1.15],
+      "description": "Perangkat layar vertikal besar (HPF/HSF) di sudut kiri depan untuk menampilkan daftar inovasi unggulan secara interaktif."
+    },
+    {
+      "id": "photobooth_online",
+      "title": "Zona Photobooth Online",
+      "position": [-1.18, 1.05, -0.05],
+      "description": "Meja di sisi kiri stan dengan laptop khusus dan ring light untuk layanan Photobooth Online pengunjung TIF 2026."
+    },
+    {
+      "id": "list_inovasi",
+      "title": "List Inovasi (Berjejer Laptop)",
+      "position": [0.0, 1.02, -1.10],
+      "description": "Deretan laptop di bagian belakang stan di depan backdrop 2×3 m untuk demo langsung berbagai inovasi digital Kabupaten Trenggalek."
+    },
+    {
+      "id": "umkm_local",
+      "title": "List UMKM Lokal, Batik & Welcoming Drink",
+      "position": [1.18, 1.02, -0.05],
+      "description": "Meja di sisi kanan stan memamerkan produk UMKM lokal, kain Batik Trenggalek, serta sajian welcoming drink & snack ringan bagi pengunjung."
+    }
+  ]
+}
