@@ -12,8 +12,9 @@
     "gen:wayang": "node tools/generate/wayang.mjs",
     "gen:camping": "node tools/generate/camping.mjs",
     "gen:display": "node tools/generate/display.mjs",
+    "gen:people": "node tools/generate/people.mjs",
     "build:models": "node tools/build-models.mjs",
-    "gen": "npm run gen:textures && npm run gen:booth && npm run gen:wayang && npm run gen:display && npm run build:models",
+    "gen": "npm run gen:textures && npm run gen:booth && npm run gen:wayang && npm run gen:display && npm run gen:people && npm run build:models",
     "check": "node tools/check.mjs",
     "test": "node --test tests/*.test.mjs"
   },

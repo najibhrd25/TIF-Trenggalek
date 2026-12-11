@@ -78,6 +78,16 @@ export const MAT = {
   kerbauMata: glow('Kerbau_Mata', 0xffd27d, 0.9, 0xffe4a0),
   kursiKain: mat('Kursi_Kain', null, 0x2b3648, 0.85),
 
+  // Cartoon Duta Wisata (Kakang & Mbakyu)
+  kulitKartun: mat('Kulit_Kartun', null, 0xf2c6a0, 0.75),
+  rambutHitam: mat('Rambut_Hitam', null, 0x1b1b1e, 0.8),
+  beskapHitam: mat('Beskap_Hitam', null, 0x1f2228, 0.8),
+  kebayaPutih: mat('Kebaya_Putih', null, 0xf4f4f6, 0.75),
+  selempangHitam: mat('Selempang_Hitam', 'display/selempang.png', 0xffffff, 0.55),
+  selempangEmas: mat('Selempang_Emas', null, 0xeab308, 0.4, { metalness: 0.35 }),
+  batikPutih: mat('Batik_Putih', 'display/batik_trenggalek.png', 0xe8edf5, 0.85, { tile: 0.4 }),
+  bungaMerah: mat('Bunga_Merah', null, 0xdc2626, 0.7),
+
   // Debug
   collider: mat('Collider', null, 0xff00ff, 1),
 };

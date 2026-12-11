@@ -1,5 +1,5 @@
 {
-  "areas": ["booth", "wayang", "display"],
+  "areas": ["booth", "wayang", "display", "people"],
   "components": {
     "lantai_booth": { "src": "booth/lantai_booth.glb" },
     "backdrop": { "src": "booth/backdrop.glb" },
@@ -8,7 +8,11 @@
     "meja_photobooth": { "src": "display/meja_photobooth.glb" },
     "meja_umkm": { "src": "display/meja_umkm.glb" },
     "meja_welcoming": { "src": "display/meja_welcoming.glb" },
-    "kursi_panitia": { "src": "display/kursi_panitia.glb" }
+    "kursi_panitia": { "src": "display/kursi_panitia.glb" },
+    "kakang": { "src": "people/kakang.glb" },
+    "mbakyu": { "src": "people/mbakyu.glb" },
+    "kakang_duduk": { "src": "people/kakang_duduk.glb" },
+    "mbakyu_duduk": { "src": "people/mbakyu_duduk.glb" }
   },
   "instances": [
     { "id": "lantai_booth", "component": "lantai_booth" },
@@ -19,9 +23,15 @@
     { "id": "hsf_kiosk", "component": "hsf_kiosk", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_hpf", "rotationY": 18 } },
     { "id": "meja_welcoming", "component": "meja_welcoming", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_welcoming" } },
     { "id": "kursi_1", "component": "kursi_panitia", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_kursi_1" } },
-    { "id": "kursi_2", "component": "kursi_panitia", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_kursi_2" } }
+    { "id": "kursi_2", "component": "kursi_panitia", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_kursi_2" } },
+    { "id": "kakang_duduk", "component": "kakang_duduk", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_kakang_duduk" } },
+    { "id": "mbakyu_duduk", "component": "mbakyu_duduk", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_mbakyu_duduk" } },
+    { "id": "kakang_depan", "component": "kakang", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_kakang_depan", "rotationY": -18 } },
+    { "id": "mbakyu_depan", "component": "mbakyu", "attach": { "anchor": "anchor_base", "to": "lantai_booth.anchor_mbakyu_depan", "rotationY": 18 } }
   ],
   "allowOverlap": [
-    ["*", "lantai_booth"]
+    ["*", "lantai_booth"],
+    ["kakang_duduk", "kursi_1"],
+    ["mbakyu_duduk", "kursi_2"]
   ]
 }

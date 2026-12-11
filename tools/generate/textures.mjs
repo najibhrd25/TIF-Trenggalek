@@ -504,4 +504,24 @@ function drawText(c, text, x, y, scale, r, g, b, center = false) {
   writePNG('booth/welcoming_sign.png', w, h, c.buf);
 }
 
+// 21. Duta Wisata Selempang (black sash with gold borders, crest & gold lettering)
+{
+  const w = 128, h = 512;
+  const c = makeCanvas(w, h, 20, 20, 24);
+  // Gold embroidered borders on left and right edges
+  fillRect(c, 0, 0, 12, h, 234, 179, 8);
+  fillRect(c, w - 12, 0, 12, h, 234, 179, 8);
+  // Green Kabupaten crest near top chest
+  fillRect(c, 36, 95, 56, 62, 22, 128, 72);
+  fillCircle(c, 64, 124, 18, 234, 179, 8);
+  // Gold lettering bands down the sash
+  drawText(c, 'DUTA', 64, 190, 3, 244, 198, 42, true);
+  drawText(c, 'WISATA', 64, 230, 2, 244, 198, 42, true);
+  drawText(c, 'TRG', 64, 275, 4, 250, 212, 72, true);
+  drawText(c, '2026', 64, 325, 3, 244, 198, 42, true);
+  // Gold tassel fringe at bottom
+  for (let x = 14; x < w - 14; x += 6) fillRect(c, x, h - 26, 3, 26, 234, 179, 8);
+  writePNG('display/selempang.png', w, h, c.buf);
+}
+
 console.log('Generated all procedural textures in public/textures/');

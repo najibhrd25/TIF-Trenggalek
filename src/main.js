@@ -9,6 +9,7 @@ import { assemble } from './viewer/assemble.js';
 import { makeAnchorHelpers, makeColliderHelpers } from './viewer/debug.js';
 import { runCheck } from './viewer/report.js';
 import { loadHotspots, makeHotspotMarkers, pickHotspot } from './viewer/hotspots.js';
+import { makeZoneLabels } from './viewer/labels.js';
 import { PLAYER, createPlayerState, stepPlayer } from './walk/collision.js';
 import { createFlashlight, setFlashlight } from './walk/flashlight.js';
 import { createGovernor } from './viewer/perf.js';
@@ -188,7 +189,16 @@ scene.add(debug.colliders, debug.anchors);
 const hs = await loadHotspots(data.manifest.areas);
 hotspotGroup = makeHotspotMarkers(hs.hotspots);
 scene.add(hotspotGroup);
+
+const labelsGroup = makeZoneLabels();
+scene.add(labelsGroup);
+
 runCheck(data, $('check'));
+
+$('opt-labels').addEventListener('change', (e) => {
+  labelsGroup.visible = e.target.checked;
+  needsRender = true;
+});
 
 $('opt-hotspots').addEventListener('change', (e) => {
   if (hotspotGroup) hotspotGroup.visible = e.target.checked;

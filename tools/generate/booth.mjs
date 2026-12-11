@@ -35,6 +35,11 @@ export function lantaiBooth() {
     anchor('anchor_welcoming', 0.05, 0.02, 1.06),
     anchor('anchor_kursi_1', -0.22, 0.02, 0.56),
     anchor('anchor_kursi_2', 0.32, 0.02, 0.56),
+    // 2 Pairs Duta Wisata: 1 pair seated on kursi_1 & kursi_2, 1 pair standing in front directing visitors
+    anchor('anchor_kakang_duduk', -0.22, 0.02, 0.56),
+    anchor('anchor_mbakyu_duduk', 0.32, 0.02, 0.56),
+    anchor('anchor_kakang_depan', 1.32, 0.0, 1.84),
+    anchor('anchor_mbakyu_depan', -1.32, 0.0, 1.84),
   );
 }
 
