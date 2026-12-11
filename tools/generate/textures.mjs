@@ -491,16 +491,13 @@ function drawText(c, text, x, y, scale, r, g, b, center = false) {
   writePNG('display/photobooth_online.png', w, h, c.buf);
 }
 
-// 20. Welcoming booth front sign (with left/right entry directions)
+// 20. Clean Welcoming booth front sign ("WELCOME")
 {
-  const w = 384, h = 160;
-  const c = makeCanvas(w, h, 30, 76, 54);
-  fillRect(c, 10, 10, w - 20, h - 20, 22, 58, 42);
-  fillRect(c, 10, 10, w - 20, 4, 236, 186, 68);
-  fillRect(c, 10, h - 14, w - 20, 4, 236, 186, 68);
-  drawText(c, 'SELAMAT DATANG', 192, 28, 3, 246, 206, 98, true);
-  drawText(c, 'WELCOMING BOOTH', 192, 68, 3, 255, 255, 255, true);
-  drawText(c, 'MASUK KIRI / KANAN', 192, 108, 2, 185, 235, 205, true);
+  const w = 384, h = 144;
+  const c = makeCanvas(w, h, 20, 56, 40);
+  fillRect(c, 12, 12, w - 24, 4, 236, 186, 68);
+  fillRect(c, 12, h - 16, w - 24, 4, 236, 186, 68);
+  drawText(c, 'WELCOME', 192, 44, 8, 248, 220, 130, true);
   writePNG('booth/welcoming_sign.png', w, h, c.buf);
 }
 
@@ -522,6 +519,124 @@ function drawText(c, text, x, y, scale, r, g, b, center = false) {
   // Gold tassel fringe at bottom
   for (let x = 14; x < w - 14; x += 6) fillRect(c, x, h - 26, 3, 26, 234, 179, 8);
   writePNG('display/selempang.png', w, h, c.buf);
+}
+
+// 22. 3 Transparent-alpha Wayang Kulit puppets with gold prada & carved tatahan holes
+for (const [idx, primary, accent] of [
+  [1, [186, 136, 44], [38, 26, 18]],
+  [2, [212, 162, 58], [132, 34, 28]],
+  [3, [158, 114, 38], [28, 78, 56]],
+]) {
+  const w = 192, h = 320;
+  const c = makeCanvas(w, h, 0, 0, 0, 0); // fully transparent background!
+  const cx = w / 2;
+
+  // Gapit (central bamboo/horn handle stick)
+  fillRect(c, cx - 3, 200, 6, 116, 86, 56, 28, 255);
+
+  // Ornate pointed Makuta (crown)
+  for (let y = 26; y < 74; y++) {
+    const hw = 4 + ((y - 26) / 48) * 20;
+    fillRect(c, cx - hw, y, hw * 2, 1, primary[0], primary[1], primary[2], 255);
+  }
+  // Head & sharp Wayang profile nose
+  fillCircle(c, cx, 88, 22, primary[0], primary[1], primary[2], 255);
+  fillRect(c, cx + 14, 84, 18, 6, primary[0], primary[1], primary[2], 255);
+  fillCircle(c, cx + 6, 84, 4, accent[0], accent[1], accent[2], 255);
+
+  // Shoulder & chest (prada gold + accent motif)
+  for (let y = 110; y < 176; y++) {
+    const hw = 30 - ((y - 110) / 66) * 10;
+    fillRect(c, cx - hw, y, hw * 2, 1, accent[0], accent[1], accent[2], 255);
+    fillRect(c, cx - hw + 5, y, (hw - 5) * 2, 1, primary[0], primary[1], primary[2], 255);
+  }
+
+  // Carved tatahan perforation holes (alpha=0) so light shines through!
+  for (const [hx, hy, hr] of [[cx - 10, 128, 4], [cx + 10, 128, 4], [cx, 146, 5], [cx - 12, 198, 4], [cx + 12, 198, 4]]) {
+    for (let y = hy - hr; y <= hy + hr; y++) {
+      for (let x = hx - hr; x <= hx + hr; x++) {
+        if ((x - hx) ** 2 + (y - hy) ** 2 <= hr * hr) {
+          const i = (y * w + x) * 4;
+          c.buf[i + 3] = 0; // transparent cutout hole
+        }
+      }
+    }
+  }
+
+  // Flowing Kain / Dodot skirt with serrated hem
+  for (let y = 176; y < 248; y++) {
+    const hw = 20 + ((y - 176) / 72) * 24;
+    fillRect(c, cx - hw, y, hw * 2, 1, accent[0], accent[1], accent[2], 255);
+    if (y % 10 < 3) fillRect(c, cx - hw + 4, y, (hw - 4) * 2, 1, primary[0], primary[1], primary[2], 255);
+  }
+
+  // Outstretched jointed Wayang arms + tuding sticks
+  const armOffset = idx === 2 ? -10 : 0;
+  fillRect(c, 26, 122 + armOffset, 42, 8, primary[0], primary[1], primary[2], 255);
+  fillRect(c, 22, 122 + armOffset, 7, 68, primary[0], primary[1], primary[2], 255);
+  fillRect(c, 24, 190 + armOffset, 3, 76, 86, 56, 28, 255); // tuding L
+
+  fillRect(c, w - 68, 122 - armOffset, 42, 8, primary[0], primary[1], primary[2], 255);
+  fillRect(c, w - 29, 122 - armOffset, 7, 68, primary[0], primary[1], primary[2], 255);
+  fillRect(c, w - 27, 190 - armOffset, 3, 76, 86, 56, 28, 255); // tuding R
+
+  writePNG(`display/wayang_prop_${idx}.png`, w, h, c.buf);
+}
+
+// 24. Round Traffic Signs: MASUK (Green) & KELUAR (Red)
+for (const [file, bg, label, arrowUp] of [
+  ['booth/rambu_masuk.png', [22, 148, 74], 'MASUK', true],
+  ['booth/rambu_keluar.png', [214, 48, 48], 'KELUAR', false],
+]) {
+  const s = 256;
+  const c = makeCanvas(s, s, 0, 0, 0, 0);
+  const cx = s / 2, cy = s / 2;
+  fillCircle(c, cx, cy, 124, 248, 248, 248, 255); // outer white rim
+  fillCircle(c, cx, cy, 114, bg[0], bg[1], bg[2], 255); // colored sign face
+  // Crisp arrow icon
+  fillRect(c, cx - 10, 66, 20, 72, 255, 255, 255, 255);
+  for (let i = 0; i < 36; i++) {
+    const y = arrowUp ? (42 + i) : (160 - i);
+    fillRect(c, cx - i, y, i * 2, 2, 255, 255, 255, 255);
+  }
+  drawText(c, label, cx, 178, 5, 255, 255, 255, true);
+  writePNG(file, s, s, c.buf);
+}
+
+// 23. Colorful 8-slice Prize Spinwheel
+{
+  const s = 256;
+  const c = makeCanvas(s, s, 255, 255, 255);
+  const cx = s / 2, cy = s / 2, rMax = 122;
+  const colors = [
+    [239, 68, 68],   // red
+    [245, 158, 11],  // amber
+    [34, 197, 94],   // green
+    [59, 130, 246],  // blue
+    [168, 85, 247],  // purple
+    [236, 72, 153],  // pink
+    [20, 184, 166],  // teal
+    [234, 179, 8],   // yellow
+  ];
+  for (let y = 0; y < s; y++) {
+    for (let x = 0; x < s; x++) {
+      const dx = x - cx, dy = y - cy;
+      const d = Math.hypot(dx, dy);
+      if (d <= rMax) {
+        if (d > rMax - 8) {
+          setPx(c, x, y, 30, 34, 42); // outer rim
+        } else if (d < 20) {
+          setPx(c, x, y, 250, 204, 21); // center hub
+        } else {
+          const ang = (Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2);
+          const idx = Math.min(7, Math.floor(ang * 8));
+          const [r, g, b] = colors[idx];
+          setPx(c, x, y, r, g, b);
+        }
+      }
+    }
+  }
+  writePNG('display/spinwheel.png', s, s, c.buf);
 }
 
 console.log('Generated all procedural textures in public/textures/');

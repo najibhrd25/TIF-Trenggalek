@@ -52,26 +52,55 @@ export function mejaInovasi() {
   return group('meja_inovasi', desk.top, desk.legs, chassis, ...screens, col, anchor('anchor_base', 0, 0, 0));
 }
 
-// Left wall: Photobooth Online desk (with laptop + tabletop ring light)
+// Left wall: Photobooth Online desk (laptop + tabletop ring light + prize spinwheel + 3 Wayang props above)
 export function mejaPhotobooth() {
   const W = 1.34, D = 0.42, H = 0.74;
   const desk = makeDesk(W, D, H);
 
-  const lp = makeLaptopParts(-0.12, H, 0.03, MAT.photoboothScreen, 1.05);
+  const lp = makeLaptopParts(-0.20, H, 0.04, MAT.photoboothScreen, 1.05);
   const chassis = merge('pb_chassis', [lp.base, lp.lid]);
 
-  // Small tabletop ring light next to photobooth laptop
+  // Small tabletop ring light behind/beside laptop
   const ringStand = merge('pb_ring_stand', [
-    cylinder('pb_rbase', MAT.metalHitam, 0.07, 0.015, 0.34, H + 0.008, -0.02, 8),
-    cylinder('pb_rpole', MAT.metalHitam, 0.01, 0.24, 0.34, H + 0.13, -0.02, 6),
+    cylinder('pb_rbase', MAT.metalHitam, 0.06, 0.015, 0.14, H + 0.008, -0.10, 8),
+    cylinder('pb_rpole', MAT.metalHitam, 0.01, 0.22, 0.14, H + 0.12, -0.10, 6),
   ]);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.014, 8, 20), MAT.ringLight);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 8, 20), MAT.ringLight);
   ring.name = 'lampu_cahaya';
-  ring.position.set(0.34, H + 0.35, -0.02);
+  ring.position.set(0.14, H + 0.32, -0.10);
   ring.userData.castShadow = false;
 
-  const col = collider('meja_photobooth', -W / 2, 0, -D / 2, W / 2, H + 0.45, D / 2);
-  return group('meja_photobooth', desk.top, desk.legs, chassis, lp.scr, ringStand, ring, col, anchor('anchor_base', 0, 0, 0));
+  // Tabletop Prize Spinwheel right next to the laptop
+  const wheelStand = merge('spinwheel_stand', [
+    boxFromMin('sw_base', MAT.metalHitam, 0.34, H, -0.06, 0.56, H + 0.018, 0.12),
+    cylinder('sw_pole', MAT.metalHitam, 0.012, 0.24, 0.45, H + 0.13, -0.01, 8),
+    boxFromMin('sw_pointer', MAT.bungaMerah, 0.44, H + 0.36, 0.01, 0.46, H + 0.40, 0.03),
+  ]);
+  const wheelGeo = new THREE.CircleGeometry(0.14, 24);
+  const wheel = new THREE.Mesh(wheelGeo, MAT.spinwheel);
+  wheel.name = 'spinwheel_disc';
+  wheel.position.set(0.45, H + 0.24, 0.015);
+
+  // 3 Transparent-alpha Wayang Kulit photo props lined up above the photobooth desk (by Kang Attar)
+  const wayangRail = boxFromMin('wayang_rail', MAT.kayuRustic, -0.56, 1.28, -0.20, 0.56, 1.32, -0.16);
+  const wayangMats = [MAT.wayangProp1, MAT.wayangProp2, MAT.wayangProp3];
+  const wayangProps = [];
+  for (let i = 0; i < 3; i++) {
+    const wx = -0.36 + i * 0.36;
+    // Pivoted at gapit base so it can sway gently like a dalang puppet
+    const p = posterPlane(`wayang_kulit_${i + 1}`, wayangMats[i], 0.28, 0.46, 0, 0.23, 0);
+    const wg = group(`wayang_kulit_grp_${i + 1}`, p);
+    wg.position.set(wx, 1.32, -0.165);
+    wayangProps.push(wg);
+  }
+
+  const col = collider('meja_photobooth', -W / 2, 0, -D / 2, W / 2, 1.80, D / 2);
+  return group(
+    'meja_photobooth',
+    desk.top, desk.legs, chassis, lp.scr, ringStand, ring,
+    wheelStand, wheel, wayangRail, ...wayangProps, col,
+    anchor('anchor_base', 0, 0, 0),
+  );
 }
 
 // Right wall: List UMKM Local + Welcoming Drink & Small Snacks
@@ -126,8 +155,19 @@ export function mejaWelcoming() {
   ]);
   const snacks = boxFromMin('wel_snack_box', MAT.snackUmkm, 0.16, H + 0.015, -0.07, 0.32, H + 0.07, -0.01, 0.12);
 
-  const col = collider('meja_welcoming', -W / 2, 0, -D / 2, W / 2, H + 0.22, D / 2);
-  return group('meja_welcoming', desk.top, desk.legs, apron, sign, chassis, lp.scr, tray, cups, snacks, col, anchor('anchor_base', 0, 0, 0));
+  // Small round traffic signs attached to the front left (KELUAR) & right (MASUK) of the welcoming desk
+  const rambuKeluarPole = cylinder('rk_pole', MAT.metalHitam, 0.006, 0.14, -0.36, H + 0.07, D / 2 - 0.03, 6);
+  const rambuKeluarDisc = posterPlane('rk_disc', MAT.rambuKeluar, 0.15, 0.15, -0.36, H + 0.19, D / 2 - 0.025);
+  const rambuMasukPole = cylinder('rm_pole', MAT.metalHitam, 0.006, 0.14, 0.36, H + 0.07, D / 2 - 0.03, 6);
+  const rambuMasukDisc = posterPlane('rm_disc', MAT.rambuMasuk, 0.15, 0.15, 0.36, H + 0.19, D / 2 - 0.025);
+
+  const col = collider('meja_welcoming', -W / 2, 0, -D / 2, W / 2, H + 0.26, D / 2);
+  return group(
+    'meja_welcoming',
+    desk.top, desk.legs, apron, sign, chassis, lp.scr, tray, cups, snacks,
+    rambuKeluarPole, rambuKeluarDisc, rambuMasukPole, rambuMasukDisc, col,
+    anchor('anchor_base', 0, 0, 0),
+  );
 }
 
 // Staff / committee chair (2 chairs provided per TM report)

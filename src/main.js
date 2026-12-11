@@ -193,6 +193,20 @@ scene.add(hotspotGroup);
 const labelsGroup = makeZoneLabels();
 scene.add(labelsGroup);
 
+// Collect waving arms (lengan_lambai), swaying wayang puppets, and spinwheel disc for animation
+const wavingArms = [];
+const wayangPuppets = [];
+let spinwheelDisc = null;
+data.root.traverse((n) => {
+  if (n.name && n.name.startsWith('lengan_lambai')) {
+    wavingArms.push({ node: n, baseZ: n.rotation.z, phase: wavingArms.length * 1.4 });
+  }
+  if (n.name && n.name.startsWith('wayang_kulit_grp_')) {
+    wayangPuppets.push({ node: n, phase: wayangPuppets.length * 0.9 });
+  }
+  if (n.name === 'spinwheel_disc') spinwheelDisc = n;
+});
+
 runCheck(data, $('check'));
 
 $('opt-labels').addEventListener('change', (e) => {
@@ -241,6 +255,12 @@ function frame(now) {
     needsRender = true;
   } else {
     if (orbit.update()) needsRender = true;
+  }
+  if (wavingArms.length || wayangPuppets.length || spinwheelDisc) {
+    for (const w of wavingArms) w.node.rotation.z = w.baseZ + Math.sin(now * 0.0055 + w.phase) * 0.28;
+    for (const p of wayangPuppets) p.node.rotation.z = Math.sin(now * 0.002 + p.phase) * 0.045;
+    if (spinwheelDisc) spinwheelDisc.rotation.z = now * 0.0008;
+    needsRender = true;
   }
   if (!needsRender) return;
   needsRender = false;

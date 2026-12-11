@@ -1,4 +1,5 @@
-// Generates people/kakang.glb, people/mbakyu.glb (standing front), people/kakang_duduk.glb, people/mbakyu_duduk.glb (seated)
+// Generates people/kakang.glb, people/mbakyu.glb, people/kakang_duduk.glb, people/mbakyu_duduk.glb
+// Each character has a `lengan_lambai` group pivoted at the shoulder so src/main.js can animate waving.
 import path from 'node:path';
 import { Mesh, SphereGeometry, CylinderGeometry, TorusGeometry } from 'three';
 import { writeGLB } from '../lib/glb-writer.mjs';
@@ -38,7 +39,20 @@ function makeSelempang(name, centerY, frontZ, backZ, dir = 1) {
   return [front, back, strap, tail];
 }
 
-// 1. Standing Kakang (in front right of stand, directing guests)
+// Waving arm pivoted at shoulder (0, 0, 0) in local group space, extending upward (+Y)
+function makeWavingArm(sleeveMat, sx, sy, sz, baseRotZ) {
+  const sleeve = boxFromMin('wave_sleeve', sleeveMat, -0.036, 0, -0.036, 0.036, 0.36, 0.036);
+  const hand = new Mesh(new SphereGeometry(0.036, 8, 6), MAT.kulitKartun);
+  hand.name = 'wave_hand';
+  hand.position.set(0, 0.39, 0);
+  const g = group('lengan_lambai', sleeve, hand);
+  g.position.set(sx, sy, sz);
+  g.rotation.z = baseRotZ;
+  g.rotation.x = 0.25;
+  return g;
+}
+
+// 1. Standing Kakang (in front right of stand, waving)
 export function kakang() {
   const skin = [];
   const dark = [];
@@ -61,21 +75,14 @@ export function kakang() {
   handL.position.set(-0.185, 0.83, 0);
   skin.push(handL);
 
-  const armR = boxFromMin('arm_r', MAT.beskapHitam, -0.04, 0, -0.04, 0.04, 0.42, 0.04);
-  armR.position.set(0.22, 1.24, 0.12);
-  armR.rotation.x = -1.05;
-  armR.rotation.z = -0.38;
-  const handR = new Mesh(new SphereGeometry(0.038, 8, 6), MAT.kulitKartun);
-  handR.position.set(0.30, 1.33, 0.30);
-  skin.push(handR);
-
-  const baju = merge('kakang_baju', [torso, collar, armL, armR]);
+  const baju = merge('kakang_baju', [torso, collar, armL]);
+  const waveArm = makeWavingArm(MAT.beskapHitam, 0.18, 1.28, 0, -0.45);
   const selempang = makeSelempang('sash_k', 1.07, 0.098, -0.098, 1);
 
-  return group('kakang', merge('kakang_kulit', skin), batik, baju, merge('kakang_gelap', dark), ...selempang, collider('kakang', -0.22, 0, -0.15, 0.28, 1.62, 0.25), anchor('anchor_base', 0, 0, 0));
+  return group('kakang', merge('kakang_kulit', skin), batik, baju, waveArm, merge('kakang_gelap', dark), ...selempang, collider('kakang', -0.22, 0, -0.15, 0.28, 1.65, 0.25), anchor('anchor_base', 0, 0, 0));
 }
 
-// 2. Standing Mbakyu (in front left of stand, welcoming & directing guests)
+// 2. Standing Mbakyu (in front left of stand, waving)
 export function mbakyu() {
   const skin = [];
   const dark = [];
@@ -98,18 +105,12 @@ export function mbakyu() {
 
   const torso = boxFromMin('kebaya_torso', MAT.kebayaPutih, -0.13, 0.78, -0.08, 0.13, 1.29, 0.08);
   const armR = boxFromMin('m_arm_r', MAT.kebayaPutih, 0.13, 0.85, -0.035, 0.20, 1.25, 0.035);
-  const armL = boxFromMin('m_arm_l', MAT.kebayaPutih, -0.035, 0, -0.035, 0.035, 0.38, 0.035);
-  armL.position.set(-0.18, 1.20, 0.12);
-  armL.rotation.x = -1.0;
-  armL.rotation.z = 0.32;
-
   const handR = new Mesh(new SphereGeometry(0.032, 8, 6), MAT.kulitKartun);
   handR.position.set(0.165, 0.82, 0);
-  const handL = new Mesh(new SphereGeometry(0.034, 8, 6), MAT.kulitKartun);
-  handL.position.set(-0.26, 1.28, 0.28);
-  skin.push(handR, handL);
+  skin.push(handR);
 
-  const putih = merge('mbakyu_putih', [hijabWrap, torso, armL, armR]);
+  const putih = merge('mbakyu_putih', [hijabWrap, torso, armR]);
+  const waveArm = makeWavingArm(MAT.kebayaPutih, -0.16, 1.25, 0, 0.45);
   const rok = cylinder('mbakyu_rok', MAT.batikPutih, 0.145, 0.70, 0, 0.43, 0, 12);
 
   dark.push(boxFromMin('m_shoe_l', MAT.rambutHitam, -0.09, 0, -0.04, -0.015, 0.06, 0.11));
@@ -117,10 +118,10 @@ export function mbakyu() {
 
   const selempang = makeSelempang('sash_ms', 1.04, 0.088, -0.088, -1);
 
-  return group('mbakyu', merge('mbakyu_kulit', skin), putih, rok, merge('mbakyu_gelap', dark), merge('mbakyu_bunga', red), ...selempang, collider('mbakyu', -0.22, 0, -0.14, 0.22, 1.58, 0.24), anchor('anchor_base', 0, 0, 0));
+  return group('mbakyu', merge('mbakyu_kulit', skin), putih, waveArm, rok, merge('mbakyu_gelap', dark), merge('mbakyu_bunga', red), ...selempang, collider('mbakyu', -0.24, 0, -0.14, 0.22, 1.62, 0.24), anchor('anchor_base', 0, 0, 0));
 }
 
-// 3. Seated Kakang (sitting on kursi_1 behind welcoming booth)
+// 3. Seated Kakang (sitting on kursi_1 behind welcoming booth, waving)
 export function kakangDuduk() {
   const skin = [];
   const dark = [];
@@ -141,21 +142,19 @@ export function kakangDuduk() {
 
   const torso = boxFromMin('kd_torso', MAT.beskapHitam, -0.15, 0.48, zTorso - 0.085, 0.15, 1.02, zTorso + 0.085);
   const collar = cylinder('kd_collar', MAT.beskapHitam, 0.06, 0.05, 0, 1.04, zTorso, 10);
-  const armL = boxFromMin('kd_arm_l', MAT.beskapHitam, -0.21, 0.62, zTorso - 0.03, -0.15, 0.98, zTorso + 0.16);
   const armR = boxFromMin('kd_arm_r', MAT.beskapHitam, 0.15, 0.62, zTorso - 0.03, 0.21, 0.98, zTorso + 0.16);
-  const handL = new Mesh(new SphereGeometry(0.035, 8, 6), MAT.kulitKartun);
-  handL.position.set(-0.18, 0.61, zTorso + 0.18);
   const handR = new Mesh(new SphereGeometry(0.035, 8, 6), MAT.kulitKartun);
   handR.position.set(0.18, 0.61, zTorso + 0.18);
-  skin.push(handL, handR);
+  skin.push(handR);
 
-  const baju = merge('kd_baju', [torso, collar, armL, armR]);
+  const baju = merge('kd_baju', [torso, collar, armR]);
+  const waveArm = makeWavingArm(MAT.beskapHitam, -0.18, 0.98, zTorso, 0.42);
   const selempang = makeSelempang('sash_kd', 0.77, zTorso + 0.095, zTorso - 0.095, 1);
 
-  return group('kakang_duduk', merge('kd_kulit', skin), batik, baju, merge('kd_gelap', dark), ...selempang, collider('kakang_duduk', -0.21, 0, -0.14, 0.21, 1.34, 0.28), anchor('anchor_base', 0, 0, 0));
+  return group('kakang_duduk', merge('kd_kulit', skin), batik, baju, waveArm, merge('kd_gelap', dark), ...selempang, collider('kakang_duduk', -0.24, 0, -0.14, 0.21, 1.38, 0.28), anchor('anchor_base', 0, 0, 0));
 }
 
-// 4. Seated Mbakyu (sitting on kursi_2 behind welcoming booth)
+// 4. Seated Mbakyu (sitting on kursi_2 behind welcoming booth, waving)
 export function mbakyuDuduk() {
   const skin = [];
   const dark = [];
@@ -179,14 +178,12 @@ export function mbakyuDuduk() {
 
   const torso = boxFromMin('kebaya_torso', MAT.kebayaPutih, -0.13, 0.48, zTorso - 0.08, 0.13, 1.00, zTorso + 0.08);
   const armL = boxFromMin('m_arm_l', MAT.kebayaPutih, -0.19, 0.62, zTorso - 0.03, -0.13, 0.96, zTorso + 0.16);
-  const armR = boxFromMin('m_arm_r', MAT.kebayaPutih, 0.13, 0.62, zTorso - 0.03, 0.19, 0.96, zTorso + 0.16);
   const handL = new Mesh(new SphereGeometry(0.032, 8, 6), MAT.kulitKartun);
   handL.position.set(-0.16, 0.61, zTorso + 0.18);
-  const handR = new Mesh(new SphereGeometry(0.032, 8, 6), MAT.kulitKartun);
-  handR.position.set(0.16, 0.61, zTorso + 0.18);
-  skin.push(handL, handR);
+  skin.push(handL);
 
-  const putih = merge('mbakyu_putih', [hijabWrap, torso, armL, armR]);
+  const putih = merge('mbakyu_putih', [hijabWrap, torso, armL]);
+  const waveArm = makeWavingArm(MAT.kebayaPutih, 0.16, 0.96, zTorso, -0.42);
   const lap = boxFromMin('rok_lap', MAT.batikPutih, -0.145, 0.43, -0.08, 0.145, 0.52, 0.24);
   const shins = boxFromMin('rok_shins', MAT.batikPutih, -0.14, 0.08, 0.12, 0.14, 0.46, 0.25);
   const rok = merge('mbakyu_rok', [lap, shins]);
@@ -196,7 +193,7 @@ export function mbakyuDuduk() {
 
   const selempang = makeSelempang('sash_md', 0.76, zTorso + 0.088, zTorso - 0.088, -1);
 
-  return group('mbakyu_duduk', merge('md_kulit', skin), putih, rok, merge('md_gelap', dark), merge('md_bunga', red), ...selempang, collider('mbakyu_duduk', -0.20, 0, -0.14, 0.20, 1.32, 0.28), anchor('anchor_base', 0, 0, 0));
+  return group('mbakyu_duduk', merge('md_kulit', skin), putih, waveArm, rok, merge('md_gelap', dark), merge('md_bunga', red), ...selempang, collider('mbakyu_duduk', -0.20, 0, -0.14, 0.24, 1.36, 0.28), anchor('anchor_base', 0, 0, 0));
 }
 
 writeGLB(path.join(OUT, 'kakang.glb'), kakang());

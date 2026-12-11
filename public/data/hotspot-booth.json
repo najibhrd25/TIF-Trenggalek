@@ -3,9 +3,9 @@
   "hotspots": [
     {
       "id": "welcoming_booth",
-      "title": "Welcoming Booth (Meja Sambut Tamu)",
+      "title": "Welcome — Masuk Kanan & Keluar Kiri",
       "position": [0.05, 1.02, 1.06],
-      "description": "Meja penyambutan di tengah depan stan dengan 2 kursi panitia. Mengarahkan pengunjung masuk dari sisi kiri atau kanan serta menyediakan welcoming drink dan snack kecil."
+      "description": "Meja Welcome di tengah depan stan dengan 2 pasang Duta Wisata, dilengkapi rambu bulat Masuk di kanan dan rambu Keluar di kiri (dari POV depan)."
     },
     {
       "id": "hpf_inovasi",
@@ -15,9 +15,9 @@
     },
     {
       "id": "photobooth_online",
-      "title": "Zona Photobooth Online",
+      "title": "Zona Photobooth Online, 3 Wayang & Spinwheel",
       "position": [-1.18, 1.05, -0.05],
-      "description": "Meja di sisi kiri stan dengan laptop khusus dan ring light untuk layanan Photobooth Online pengunjung TIF 2026."
+      "description": "Meja di sisi kiri stan berisi laptop Photobooth Online, Spinwheel hadiah di sebelahnya, serta 3 properti Wayang karya finalis Kakang & Mbakyu yang berjejer di atasnya."
     },
     {
       "id": "list_inovasi",

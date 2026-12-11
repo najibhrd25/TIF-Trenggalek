@@ -2,9 +2,10 @@
 import { CanvasTexture, Group, Sprite, SpriteMaterial, SRGBColorSpace } from 'three';
 
 const ZONE_NOTES = [
-  { title: 'Welcoming & Absensi', sub: 'Meja Sambut Tamu (Masuk Kiri / Kanan)', pos: [0.05, 1.54, 1.06], accent: '#22c55e' },
+  { title: 'Welcoming & Absensi', sub: 'Masuk Kanan • Keluar Kiri', pos: [0.05, 1.54, 1.06], accent: '#22c55e' },
   { title: 'HPF Inovasi', sub: 'Layar Vertikal Showcase', pos: [-1.18, 1.96, 1.15], accent: '#38bdf8' },
-  { title: 'Photobooth Online', sub: 'Area Foto & Cetak Digital', pos: [-1.18, 1.48, -0.05], accent: '#f472b6' },
+  { title: 'Wayang by Kang Attar', sub: '3 Wayang Kulit Properti Foto', pos: [-1.18, 2.02, -0.05], accent: '#eab308' },
+  { title: 'Photobooth & Spinwheel', sub: 'Foto Online & Roda Hadiah', pos: [-1.18, 1.32, -0.05], accent: '#f472b6' },
   { title: 'List Inovasi', sub: 'Berjejer Laptop Demo', pos: [0, 1.48, -1.10], accent: '#60a5fa' },
   { title: 'List UMKM Lokal', sub: 'Batik, Snack & Welcoming Drink', pos: [1.18, 1.48, -0.05], accent: '#f59e0b' },
 ];

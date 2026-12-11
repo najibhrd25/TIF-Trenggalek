@@ -26,6 +26,12 @@ function glow(name, color, intensity, baseColor = 0x000000) {
   });
 }
 
+function cutout(name, texture, roughness = 0.45, metalness = 0.25) {
+  const m = mat(name, texture, 0xffffff, roughness, { metalness, doubleSide: true });
+  m.alphaTest = 0.5;
+  return m;
+}
+
 export const MAT = {
   // Tenda kerucut & booth structure
   hallFloor: mat('Hall_Floor', 'booth/hall_floor.png', 0xffffff, 0.85, { tile: 2.0 }),
@@ -70,6 +76,12 @@ export const MAT = {
   petiKayu: mat('Peti_Kayu', 'display/peti_kayu.png', 0xffffff, 0.85, { tile: 0.5 }),
   batik: mat('Batik_Trenggalek', 'display/batik_trenggalek.png', 0xffffff, 0.85, { doubleSide: true }),
   snackUmkm: mat('Snack_UMKM', 'display/snack_umkm.png', 0xffffff, 0.45),
+  wayangProp1: cutout('Wayang_Prop_1', 'display/wayang_prop_1.png'),
+  wayangProp2: cutout('Wayang_Prop_2', 'display/wayang_prop_2.png'),
+  wayangProp3: cutout('Wayang_Prop_3', 'display/wayang_prop_3.png'),
+  rambuMasuk: cutout('Rambu_Masuk', 'booth/rambu_masuk.png', 0.4, 0.1),
+  rambuKeluar: cutout('Rambu_Keluar', 'booth/rambu_keluar.png', 0.4, 0.1),
+  spinwheel: mat('Spinwheel', 'display/spinwheel.png', 0xffffff, 0.45, { doubleSide: true }),
 
   // Kerbau ornament & staff chair
   kerbauKulit: mat('Kerbau_Kulit', null, 0x3a3532, 0.85),
