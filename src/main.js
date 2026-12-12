@@ -1,14 +1,13 @@
 import './style.css';
 import {
-  ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap,
-  PerspectiveCamera, Scene, SRGBColorSpace, WebGLRenderer,
+  ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, MeshPhysicalMaterial, PCFShadowMap,
+  PerspectiveCamera, Scene, SpotLight, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { assemble } from './viewer/assemble.js';
-import { makeAnchorHelpers, makeColliderHelpers } from './viewer/debug.js';
+import { makeColliderHelpers } from './viewer/debug.js';
 import { runCheck } from './viewer/report.js';
-import { loadHotspots, makeHotspotMarkers, pickHotspot } from './viewer/hotspots.js';
 import { makeZoneLabels } from './viewer/labels.js';
 import { PLAYER, createPlayerState, stepPlayer } from './walk/collision.js';
 import { createFlashlight, setFlashlight } from './walk/flashlight.js';
@@ -136,17 +135,8 @@ $('btn-start-walk').addEventListener('click', () => {
 });
 
 const hotspotEl = $('hotspot');
-let hotspotGroup = null;
-renderer.domElement.addEventListener('click', (e) => {
-  if (walking) {
-    if (!pointer.isLocked) pointer.lock();
-    return;
-  }
-  if (!hotspotGroup || !hotspotGroup.visible) return;
-  const hit = pickHotspot(e, renderer.domElement, camera, hotspotGroup);
-  if (!hit) { hotspotEl.hidden = true; return; }
-  hotspotEl.innerHTML = `<strong>${hit.title}</strong><p>${hit.description}</p><small>${hit.area}</small>`;
-  hotspotEl.hidden = false;
+renderer.domElement.addEventListener('click', () => {
+  if (walking && !pointer.isLocked) pointer.lock();
 });
 
 window.addEventListener('keydown', (e) => {
@@ -171,7 +161,7 @@ function applyShadows() {
   needsRender = true;
 }
 
-const debug = { colliders: null, anchors: null };
+const debug = { colliders: null };
 let lamps = [];
 let lampCores = [];
 
@@ -183,21 +173,22 @@ lamps = createLampLights(scene, data.lamps);
 setLamps(lamps, lampCores, { on: lampsOn, shadows: false, night: isNight });
 
 debug.colliders = makeColliderHelpers(data.colliders);
-debug.anchors = makeAnchorHelpers(data.instanceGroups, data.parts);
-scene.add(debug.colliders, debug.anchors);
-
-const hs = await loadHotspots(data.manifest.areas);
-hotspotGroup = makeHotspotMarkers(hs.hotspots);
-scene.add(hotspotGroup);
+scene.add(debug.colliders);
 
 const labelsGroup = makeZoneLabels();
 scene.add(labelsGroup);
 
-// Collect waving arms (lengan_lambai), swaying wayang puppets, and spinwheel disc for animation
+// Collect waving arms (if any), swaying wayang puppets, spinwheel disc, and switchable theme groups
 const wavingArms = [];
 const wayangPuppets = [];
 let spinwheelDisc = null;
+let temaKerbau = null;
+let temaGoaLowo = null;
+const sorotLights = [];
+
 data.root.traverse((n) => {
+  if (n.name === 'tema_kerbau') temaKerbau = n;
+  if (n.name === 'tema_gowalowo') temaGoaLowo = n;
   if (n.name && n.name.startsWith('lengan_lambai')) {
     wavingArms.push({ node: n, baseZ: n.rotation.z, phase: wavingArms.length * 1.4 });
   }
@@ -205,6 +196,57 @@ data.root.traverse((n) => {
     wayangPuppets.push({ node: n, phase: wayangPuppets.length * 0.9 });
   }
   if (n.name === 'spinwheel_disc') spinwheelDisc = n;
+  if (n.isMesh) {
+    if (n.name.includes('kerbau_kulit') || n.name.includes('kelelawar_kulit')) {
+      n.material = new MeshPhysicalMaterial({
+        color: n.material.color, roughness: 0.82, metalness: 0.0, sheen: 0.55, sheenRoughness: 0.75, sheenColor: new Color(0x666666),
+      });
+    } else if (n.name.includes('kerbau_tanduk') || n.name.includes('kelelawar_sayap')) {
+      n.material = new MeshPhysicalMaterial({
+        color: n.material.color, roughness: 0.42, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.38,
+      });
+    } else if (n.name.includes('kerbau_hidung')) {
+      n.material = new MeshPhysicalMaterial({
+        color: n.material.color, roughness: 0.25, clearcoat: 0.9, clearcoatRoughness: 0.15,
+      });
+    } else if (n.name.includes('kerbau_mata') || n.name.includes('kelelawar_mata')) {
+      n.material = new MeshPhysicalMaterial({
+        color: 0x1a1208, emissive: new Color(0xffb84d), emissiveIntensity: 0.45, roughness: 0.05, clearcoat: 1.0, ior: 1.376,
+      });
+    } else if (n.name.startsWith('human_skin')) {
+      n.material = new MeshPhysicalMaterial({
+        color: n.material.color, roughness: 0.5, metalness: 0.0, sheen: 0.3, sheenRoughness: 0.7, sheenColor: new Color(0xffd1b3), clearcoat: 0.15, clearcoatRoughness: 0.4,
+      });
+    } else if (n.name.startsWith('mata_putih')) {
+      n.material = new MeshPhysicalMaterial({
+        color: 0xfafafa, roughness: 0.04, clearcoat: 1.0, ior: 1.376,
+      });
+    }
+  }
+  if (n.name === 'anchor_sorot') {
+    const pos = n.getWorldPosition(new Vector3());
+    const spot = new SpotLight(0xffe0a8, 3.2, 4.0, Math.PI / 4, 0.45, 1.5);
+    spot.position.copy(pos);
+    spot.target.position.set(pos.x, pos.y - 0.36, pos.z - 0.24);
+    scene.add(spot, spot.target);
+    sorotLights.push(spot);
+  }
+});
+
+// Default theme: Pantai Kebo (Kerbau). Toggle button switches instantly between Kerbau & Goa Lowo (Kelelawar).
+let currentTheme = 'kerbau';
+function applyTheme(theme) {
+  currentTheme = theme;
+  if (temaKerbau) temaKerbau.visible = theme === 'kerbau';
+  if (temaGoaLowo) temaGoaLowo.visible = theme === 'gowalowo';
+  const btn = $('btn-theme');
+  if (btn) btn.textContent = theme === 'kerbau' ? 'Tema: Pantai Kebo (Kerbau)' : 'Tema: Goa Lowo (Kelelawar)';
+  needsRender = true;
+}
+applyTheme('kerbau');
+$('btn-theme').addEventListener('click', () => {
+  applyTheme(currentTheme === 'kerbau' ? 'gowalowo' : 'kerbau');
+  $('btn-theme').blur();
 });
 
 runCheck(data, $('check'));
@@ -213,18 +255,12 @@ $('opt-labels').addEventListener('change', (e) => {
   labelsGroup.visible = e.target.checked;
   needsRender = true;
 });
-
-$('opt-hotspots').addEventListener('change', (e) => {
-  if (hotspotGroup) hotspotGroup.visible = e.target.checked;
-  if (!e.target.checked) hotspotEl.hidden = true;
-  needsRender = true;
-});
 $('opt-colliders').addEventListener('change', (e) => { if (debug.colliders) debug.colliders.visible = e.target.checked; needsRender = true; });
-$('opt-anchors').addEventListener('change', (e) => { if (debug.anchors) debug.anchors.visible = e.target.checked; needsRender = true; });
 $('opt-night').addEventListener('change', (e) => {
   isNight = e.target.checked;
   setNight(isNight);
   setLamps(lamps, lampCores, { on: lampsOn, shadows: false, night: isNight });
+  for (const s of sorotLights) s.intensity = isNight ? 8.5 : 3.2;
   needsRender = true;
 });
 $('opt-lamps').addEventListener('change', (e) => {

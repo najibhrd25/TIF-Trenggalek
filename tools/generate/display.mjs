@@ -1,4 +1,4 @@
-// Generates display/meja_inovasi.glb, display/meja_photobooth.glb, display/meja_umkm.glb, display/meja_welcoming.glb, display/kursi_panitia.glb
+// Generates display/meja_inovasi.glb, display/meja_photobooth.glb, display/meja_welcoming.glb, display/kursi_panitia.glb
 import path from 'node:path';
 import * as THREE from 'three';
 import { writeGLB } from '../lib/glb-writer.mjs';
@@ -29,22 +29,21 @@ function makeLaptopParts(ox, oy, oz, screenMat, scale = 1) {
   return { base, lid, scr };
 }
 
-// Top (Back): List Inovasi yang Dibuat — Berjejer Laptop (4 laptops in a row + stop kontak)
+// Right wall: List Inovasi yang Dibuat — Berjejer Laptop (3 laptops lined up + stop kontak)
 export function mejaInovasi() {
-  const W = 1.76, D = 0.44, H = 0.74;
+  const W = 1.34, D = 0.42, H = 0.74;
   const desk = makeDesk(W, D, H);
 
   const chassisParts = [];
   const screens = [];
-  const mats = [MAT.laptopScreen, MAT.monitorScreen, MAT.wayangScreen, MAT.laptopScreen];
-  for (let i = 0; i < 4; i++) {
-    const lx = -0.60 + i * 0.40;
+  const mats = [MAT.laptopScreen, MAT.monitorScreen, MAT.wayangScreen];
+  for (let i = 0; i < 3; i++) {
+    const lx = -0.38 + i * 0.38;
     const lp = makeLaptopParts(lx, H, 0.04, mats[i], 0.92);
     chassisParts.push(lp.base, lp.lid);
     screens.push(lp.scr);
   }
-  // Stop kontak extension strip on the desk
-  chassisParts.push(boxFromMin('power_strip', MAT.stopKontak, -0.78, H, -0.16, -0.52, H + 0.025, -0.10));
+  chassisParts.push(boxFromMin('power_strip', MAT.stopKontak, -0.60, H, -0.15, -0.40, H + 0.025, -0.09));
 
   const chassis = merge('inovasi_laptops', chassisParts);
   const col = collider('meja_inovasi', -W / 2, 0, -D / 2, W / 2, H + 0.24, D / 2);
@@ -60,7 +59,6 @@ export function mejaPhotobooth() {
   const lp = makeLaptopParts(-0.20, H, 0.04, MAT.photoboothScreen, 1.05);
   const chassis = merge('pb_chassis', [lp.base, lp.lid]);
 
-  // Small tabletop ring light behind/beside laptop
   const ringStand = merge('pb_ring_stand', [
     cylinder('pb_rbase', MAT.metalHitam, 0.06, 0.015, 0.14, H + 0.008, -0.10, 8),
     cylinder('pb_rpole', MAT.metalHitam, 0.01, 0.22, 0.14, H + 0.12, -0.10, 6),
@@ -70,7 +68,6 @@ export function mejaPhotobooth() {
   ring.position.set(0.14, H + 0.32, -0.10);
   ring.userData.castShadow = false;
 
-  // Tabletop Prize Spinwheel right next to the laptop
   const wheelStand = merge('spinwheel_stand', [
     boxFromMin('sw_base', MAT.metalHitam, 0.34, H, -0.06, 0.56, H + 0.018, 0.12),
     cylinder('sw_pole', MAT.metalHitam, 0.012, 0.24, 0.45, H + 0.13, -0.01, 8),
@@ -87,7 +84,6 @@ export function mejaPhotobooth() {
   const wayangProps = [];
   for (let i = 0; i < 3; i++) {
     const wx = -0.36 + i * 0.36;
-    // Pivoted at gapit base so it can sway gently like a dalang puppet
     const p = posterPlane(`wayang_kulit_${i + 1}`, wayangMats[i], 0.28, 0.46, 0, 0.23, 0);
     const wg = group(`wayang_kulit_grp_${i + 1}`, p);
     wg.position.set(wx, 1.32, -0.165);
@@ -103,74 +99,48 @@ export function mejaPhotobooth() {
   );
 }
 
-// Right wall: List UMKM Local + Welcoming Drink & Small Snacks
-export function mejaUmkm() {
-  const W = 1.34, D = 0.42, H = 0.74;
-  const desk = makeDesk(W, D, H);
-
-  // Batik Trenggalek table runner
-  const batik = boxFromMin('batik_runner', MAT.batik, -0.52, H + 0.001, -D / 2, -0.10, H + 0.008, D / 2 + 0.01);
-
-  // UMKM Local snack pouches
-  const snacks = [];
-  for (let i = 0; i < 6; i++) {
-    const sx = -0.54 + i * 0.15;
-    snacks.push(boxFromMin(`umkm_f_${i}`, MAT.snackUmkm, sx - 0.04, H + 0.008, 0.04, sx + 0.04, H + 0.15, 0.11, 0.14));
-    snacks.push(boxFromMin(`umkm_b_${i}`, MAT.snackUmkm, sx - 0.04, H + 0.008, -0.12, sx + 0.04, H + 0.18, -0.05, 0.14));
-  }
-  const umkm = merge('snack_umkm', snacks);
-
-  // Welcoming drink cups & lids on the front-facing end (toward entrance)
-  const cups = [];
-  const lids = [];
-  for (const [cx, cz] of [[0.42, 0.06], [0.54, 0.06], [0.42, -0.06], [0.54, -0.06]]) {
-    cups.push(cylinder(`cup_${cx}_${cz}`, MAT.drinkCup, 0.032, 0.09, cx, H + 0.05, cz, 10));
-    lids.push(cylinder(`lid_${cx}_${cz}`, MAT.drinkLid, 0.034, 0.015, cx, H + 0.10, cz, 10));
-  }
-  const cupMesh = merge('welcoming_cups', cups);
-  const lidMesh = merge('welcoming_lids', lids);
-
-  const col = collider('meja_umkm', -W / 2, 0, -D / 2, W / 2, H + 0.20, D / 2);
-  return group('meja_umkm', desk.top, desk.legs, batik, umkm, cupMesh, lidMesh, col, anchor('anchor_base', 0, 0, 0));
-}
-
-// Front-center: Welcoming Booth (directing visitors left/right + welcoming drink/snack + guestbook laptop)
+// Front-center: Round Cafe Table (Meja Bulat Cafe) for Welcoming Booth + WELCOME plaque + Masuk/Keluar signs
 export function mejaWelcoming() {
-  const W = 0.88, D = 0.44, H = 0.76;
-  const desk = makeDesk(W, D, H);
+  const R = 0.40, H = 0.76;
 
-  // Front reception modesty panel with Welcoming Sign
-  const apron = boxFromMin('wel_apron', MAT.mejaKayu, -W / 2 + 0.03, 0.18, D / 2 - 0.04, W / 2 - 0.03, H - 0.03, D / 2 - 0.02);
-  const sign = posterPlane('wel_sign', MAT.welcomingSign, 0.72, 0.30, 0, 0.46, D / 2 - 0.018);
+  // Round cafe table: weighted round metal base, central pedestal column, round wooden tabletop
+  const base = cylinder('cafe_base', MAT.kakiMeja, 0.24, 0.025, 0, 0.0125, 0, 20);
+  const column = cylinder('cafe_col', MAT.kakiMeja, 0.036, H - 0.055, 0, (H - 0.03) / 2, 0, 12);
+  const top = cylinder('cafe_top', MAT.mejaKayu, R, 0.032, 0, H - 0.016, 0, 24);
+  const metal = merge('cafe_pedestal', [base, column]);
 
-  // Guestbook / Wayang reception laptop on left half of desk
-  const lp = makeLaptopParts(-0.18, H, 0.02, MAT.wayangScreen, 0.90);
+  // Clean "WELCOME" plaque mounted on front rim of the cafe table
+  const signBack = boxFromMin('wel_sign_back', MAT.kayuGelap, -0.24, 0.44, R - 0.05, 0.24, 0.68, R - 0.02);
+  const sign = posterPlane('wel_sign', MAT.welcomingSign, 0.46, 0.20, 0, 0.56, R - 0.018);
+
+  // Guestbook / reception laptop on left half of the round table
+  const lp = makeLaptopParts(-0.14, H, -0.04, MAT.wayangScreen, 0.85);
   const chassis = merge('wel_laptop', [lp.base, lp.lid]);
 
-  // Welcoming drink & small snack tray on right half of desk
-  const tray = boxFromMin('wel_tray', MAT.kayuGelap, 0.10, H, -0.10, 0.38, H + 0.015, 0.12);
+  // Welcoming drink cups & snack tray on right half of the round table
+  const tray = boxFromMin('wel_tray', MAT.kayuGelap, 0.06, H, -0.14, 0.30, H + 0.014, 0.08);
   const cups = merge('wel_cups', [
-    cylinder('wc1', MAT.drinkCup, 0.028, 0.08, 0.18, H + 0.055, 0.02, 10),
-    cylinder('wc2', MAT.drinkCup, 0.028, 0.08, 0.28, H + 0.055, 0.02, 10),
+    cylinder('wc1', MAT.drinkCup, 0.026, 0.075, 0.13, H + 0.052, -0.01, 10),
+    cylinder('wc2', MAT.drinkCup, 0.026, 0.075, 0.22, H + 0.052, -0.01, 10),
   ]);
-  const snacks = boxFromMin('wel_snack_box', MAT.snackUmkm, 0.16, H + 0.015, -0.07, 0.32, H + 0.07, -0.01, 0.12);
+  const snacks = boxFromMin('wel_snack_box', MAT.snackUmkm, 0.11, H + 0.014, -0.10, 0.25, H + 0.065, -0.05, 0.12);
 
-  // Small round traffic signs attached to the front left (KELUAR) & right (MASUK) of the welcoming desk
-  const rambuKeluarPole = cylinder('rk_pole', MAT.metalHitam, 0.006, 0.14, -0.36, H + 0.07, D / 2 - 0.03, 6);
-  const rambuKeluarDisc = posterPlane('rk_disc', MAT.rambuKeluar, 0.15, 0.15, -0.36, H + 0.19, D / 2 - 0.025);
-  const rambuMasukPole = cylinder('rm_pole', MAT.metalHitam, 0.006, 0.14, 0.36, H + 0.07, D / 2 - 0.03, 6);
-  const rambuMasukDisc = posterPlane('rm_disc', MAT.rambuMasuk, 0.15, 0.15, 0.36, H + 0.19, D / 2 - 0.025);
+  // Small round traffic signs attached on front-left (KELUAR) & front-right (MASUK) of the cafe table
+  const rambuKeluarPole = cylinder('rk_pole', MAT.metalHitam, 0.006, 0.14, -0.30, H + 0.07, 0.24, 6);
+  const rambuKeluarDisc = posterPlane('rk_disc', MAT.rambuKeluar, 0.15, 0.15, -0.30, H + 0.19, 0.245);
+  const rambuMasukPole = cylinder('rm_pole', MAT.metalHitam, 0.006, 0.14, 0.30, H + 0.07, 0.24, 6);
+  const rambuMasukDisc = posterPlane('rm_disc', MAT.rambuMasuk, 0.15, 0.15, 0.30, H + 0.19, 0.245);
 
-  const col = collider('meja_welcoming', -W / 2, 0, -D / 2, W / 2, H + 0.26, D / 2);
+  const col = collider('meja_welcoming', -R, 0, -R, R, H + 0.26, R);
   return group(
     'meja_welcoming',
-    desk.top, desk.legs, apron, sign, chassis, lp.scr, tray, cups, snacks,
+    metal, top, signBack, sign, chassis, lp.scr, tray, cups, snacks,
     rambuKeluarPole, rambuKeluarDisc, rambuMasukPole, rambuMasukDisc, col,
     anchor('anchor_base', 0, 0, 0),
   );
 }
 
-// Staff / committee chair (2 chairs provided per TM report)
+// Staff / committee chair
 export function kursiPanitia() {
   const frame = [];
   frame.push(cylinder('chair_stem', MAT.metalHitam, 0.022, 0.34, 0, 0.22, 0, 8));
@@ -193,7 +163,6 @@ export function kursiPanitia() {
 
 writeGLB(path.join(OUT, 'meja_inovasi.glb'), mejaInovasi());
 writeGLB(path.join(OUT, 'meja_photobooth.glb'), mejaPhotobooth());
-writeGLB(path.join(OUT, 'meja_umkm.glb'), mejaUmkm());
 writeGLB(path.join(OUT, 'meja_welcoming.glb'), mejaWelcoming());
 writeGLB(path.join(OUT, 'kursi_panitia.glb'), kursiPanitia());
 console.log('Generated parts/display/*.glb');

@@ -227,6 +227,57 @@ function drawText(c, text, x, y, scale, r, g, b, center = false) {
   writePNG('booth/panorama_pantai_kebo.png', w, h, c.buf);
 }
 
+// 3b. Panorama Goa Lowo Trenggalek (512x384) for instant theme switching
+{
+  const w = 512, h = 384;
+  const c = makeCanvas(w, h, 26, 22, 24);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (x - w / 2) / (w / 2);
+      const dy = (y - h * 0.55) / (h * 0.55);
+      const glow = Math.max(0, 1 - Math.hypot(dx, dy));
+      const n = (hash(x, y, 17) - 0.5) * 14;
+      setPx(c, x, y, 24 + glow * 110 + n, 20 + glow * 72 + n, 26 + glow * 32 + n);
+    }
+  }
+  for (let y = 250; y < h; y++) {
+    const t = (y - 250) / (h - 250);
+    for (let x = 0; x < w; x++) {
+      const river = Math.abs(x - (256 + Math.sin(y * 0.04) * 35)) < 48;
+      const n = (hash(x, y, 31) - 0.5) * 12;
+      if (river) setPx(c, x, y, 32 + t * 20 + n, 76 + t * 30 + n, 92 + t * 35 + n);
+      else setPx(c, x, y, 52 + t * 18 + n, 44 + t * 12 + n, 38 + n);
+    }
+  }
+  for (let i = 0; i < 18; i++) {
+    const sx = 18 + i * 28 + (hash(i, 1) * 12);
+    const len = 55 + hash(i, 2) * 95;
+    const baseW = 10 + hash(i, 3) * 12;
+    for (let y = 0; y < len; y++) {
+      const hw = baseW * (1 - y / len);
+      fillRect(c, sx - hw, y, hw * 2, 1, 58, 48, 42);
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    const side = i < 5 ? i * 32 + 12 : w - 16 - (i - 5) * 32;
+    const len = 45 + hash(i, 6) * 85;
+    const baseW = 12 + hash(i, 7) * 12;
+    for (let y = 0; y < len; y++) {
+      const hw = baseW * (1 - y / len);
+      fillRect(c, side - hw, 265 - y, hw * 2, 1, 68, 56, 46);
+    }
+  }
+  const drawBat = (bx, by, sc) => {
+    fillCircle(c, bx, by, 4 * sc, 14, 12, 16);
+    for (const s of [-1, 1]) fillRect(c, bx + (s > 0 ? 3 * sc : -18 * sc), by - 4 * sc, 15 * sc, 5 * sc, 16, 14, 18);
+  };
+  drawBat(160, 120, 1.1);
+  drawBat(235, 95, 0.9);
+  drawBat(325, 132, 1.25);
+  drawBat(280, 165, 0.8);
+  writePNG('booth/panorama_goa_lowo.png', w, h, c.buf);
+}
+
 // 4. Fascia Header: TRENGGALEK INNOVATION FESTIVAL 2026 - PASAR PON TRENGGALEK
 {
   const w = 1024, h = 256;
@@ -246,9 +297,9 @@ function drawText(c, text, x, y, scale, r, g, b, center = false) {
   drawText(c, 'KABUPATEN', 104, 144, 2, 220, 225, 230, true);
   drawText(c, 'TRENGGALEK', 104, 162, 2, 220, 225, 230, true);
 
-  drawText(c, 'TRENGGALEK', 560, 24, 11, 236, 186, 68, true);
-  drawText(c, 'INNOVATION FESTIVAL 2026', 560, 122, 4, 248, 248, 248, true);
-  drawText(c, 'PASAR PON - 18-19 DESEMBER 2026', 512, 206, 4, 255, 245, 230, true);
+  drawText(c, 'DISPARBUD', 560, 24, 11, 236, 186, 68, true);
+  drawText(c, 'KABUPATEN TRENGGALEK', 560, 122, 4, 248, 248, 248, true);
+  drawText(c, 'TIF PASAR PON - 18-19 DESEMBER 2026', 512, 206, 4, 255, 245, 230, true);
   writePNG('booth/fascia_trenggalek.png', w, h, c.buf);
 }
 

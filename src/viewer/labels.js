@@ -6,8 +6,7 @@ const ZONE_NOTES = [
   { title: 'HPF Inovasi', sub: 'Layar Vertikal Showcase', pos: [-1.18, 1.96, 1.15], accent: '#38bdf8' },
   { title: 'Wayang by Kang Attar', sub: '3 Wayang Kulit Properti Foto', pos: [-1.18, 2.02, -0.05], accent: '#eab308' },
   { title: 'Photobooth & Spinwheel', sub: 'Foto Online & Roda Hadiah', pos: [-1.18, 1.32, -0.05], accent: '#f472b6' },
-  { title: 'List Inovasi', sub: 'Berjejer Laptop Demo', pos: [0, 1.48, -1.10], accent: '#60a5fa' },
-  { title: 'List UMKM Lokal', sub: 'Batik, Snack & Welcoming Drink', pos: [1.18, 1.48, -0.05], accent: '#f59e0b' },
+  { title: 'List Inovasi', sub: 'Berjejer Laptop Demo', pos: [1.18, 1.48, -0.05], accent: '#60a5fa' },
 ];
 
 function makeBubbleTexture(title, sub, accent) {

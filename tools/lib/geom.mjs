@@ -40,6 +40,8 @@ export const MAT = {
   tendaRangka: mat('Tenda_Rangka', null, 0xd8dce2, 0.4, { metalness: 0.6 }),
   trimBooth: mat('Trim_Booth', null, 0x22252a, 0.4, { metalness: 0.6 }),
   backdrop: mat('Backdrop_TIF', 'booth/panorama_pantai_kebo.png', 0xffffff, 0.75),
+  backdropGoaLowo: mat('Backdrop_GoaLowo', 'booth/panorama_goa_lowo.png', 0xffffff, 0.75),
+  kainHitam: mat('Kain_Hitam', null, 0x15161a, 0.92, { doubleSide: true }),
   fascia: mat('Fascia_Trenggalek', 'booth/fascia_trenggalek.png', 0xffffff, 0.55),
   backdropBack: mat('Backdrop_Back', null, 0x2b2d30, 0.85),
   siEka: mat('Sign_SiEka', 'booth/si_eka_qr.png', 0xffffff, 0.6),
@@ -99,6 +101,13 @@ export const MAT = {
   selempangEmas: mat('Selempang_Emas', null, 0xeab308, 0.4, { metalness: 0.35 }),
   batikPutih: mat('Batik_Putih', 'display/batik_trenggalek.png', 0xe8edf5, 0.85, { tile: 0.4 }),
   bungaMerah: mat('Bunga_Merah', null, 0xdc2626, 0.7),
+
+  // Kelelawar (Goa Lowo Bat icon)
+  kelelawarKulit: mat('Kelelawar_Kulit', null, 0x262226, 0.8),
+  kelelawarSayap: mat('Kelelawar_Sayap', null, 0x1a181d, 0.48, { doubleSide: true }),
+  kelelawarMata: glow('Kelelawar_Mata', 0xff9f40, 1.1, 0xffd280),
+  mataPutih: mat('Mata_Putih', null, 0xfafafa, 0.25),
+  bibirMerah: mat('Bibir_Merah', null, 0xc2635a, 0.45),
 
   // Debug
   collider: mat('Collider', null, 0xff00ff, 1),
